@@ -1,0 +1,21 @@
+{
+    "name": "movie-recommendations-vector-demo",
+    "version": "1.0.0",
+    "description": "Hybrid movie recommendations with MovieLens and Qdrant",
+    "private": true,
+    "scripts": {
+        "start": "python3 server.py",
+        "train": "python3 scripts/train.py",
+        "build": "python3 -m py_compile server.py scripts/train.py scripts/ratings.py && node --check app.js",
+        "test": "python3 -m unittest discover -s tests -v"
+    },
+    "keywords": [
+        "movies",
+        "recommendations",
+        "qdrant",
+        "movielens",
+        "machine-learning"
+    ],
+    "author": "",
+    "license": "ISC"
+}

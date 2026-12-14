@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#121212">
+    <title>CineVetores | Clube de cinema</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="CineVetores, início">
+            <span class="brand-mark" aria-hidden="true">🎬</span>
+            <span>CineVetores</span>
+            <span class="brand-note">seu clube de cinema</span>
+        </a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ativar modo claro">
+            <span class="projector-indicator" aria-hidden="true"></span>
+            <span id="theme-label" class="theme-label">Matinê</span>
+        </button>
+    </header>
+
+    <main class="page-shell">
+        <section class="profile-bar" aria-labelledby="profile-title">
+            <div class="profile-copy">
+                <p class="eyebrow">QUEM ESTÁ COM O CONTROLE?</p>
+                <h2 id="profile-title">Escolha seu perfil</h2>
+                <p class="muted">Sanapp aprende com suas avaliações; os demais perfis são do MovieLens.</p>
+            </div>
+            <div class="profile-controls">
+                <label class="sr-only" for="user-select">Perfil de recomendação</label>
+                <select id="user-select" disabled>
+                    <option>Carregando perfis…</option>
+                </select>
+                <button id="refresh-button" class="button button-outline" type="button" disabled>
+                    <span aria-hidden="true">↻</span> Trocar a sessão
+                </button>
+            </div>
+        </section>
+
+        <div class="recommendation-layout">
+            <section id="rating-panel" class="rating-panel" aria-labelledby="rating-title" hidden>
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">A MÁGICA ACONTECE AQUI</p>
+                        <h2 id="rating-title">Ensine a IA do Sanapp</h2>
+                        <p class="muted">Sua nota ajuda a personalizar a próxima sessão. O catálogo não precisa ser treinado novamente.</p>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="stat-card">
+                            <span id="rating-total" class="stat-number">0</span>
+                            <span class="stat-label">filmes avaliados</span>
+                        </div>
+                        <div class="stat-card">
+                            <span id="average-rating" class="stat-number">—</span>
+                            <span class="stat-label">média pessoal / 5</span>
+                        </div>
+                        <button id="reset-profile-button" class="button button-outline" type="button">
+                            Zerar Sanapp
+                        </button>
+                    </div>
+                </div>
+
+                <form id="rating-form">
+                    <div class="rating-fields">
+                        <div class="movie-picker">
+                            <label for="movie-search">Encontre um filme para avaliar</label>
+                            <input id="movie-search" type="search" autocomplete="off" placeholder="Digite ao menos 2 letras do título">
+                            <div id="movie-search-results" class="movie-search-results" role="listbox" aria-label="Resultados da busca de filmes" hidden></div>
+                            <p id="selected-movie" class="selected-movie">Nenhum filme selecionado</p>
+                        </div>
+                        <div class="rating-picker">
+                            <label for="rating-value">Sua nota de pipoca</label>
+                            <select id="rating-value">
+                                <option value="5">5 — Amei demais</option>
+                                <option value="4">4 — Gostei bastante</option>
+                                <option value="3">3 — Foi legal</option>
+                                <option value="2">2 — Não era pra mim</option>
+                                <option value="1">1 — Saí antes dos créditos</option>
+                            </select>
+                        </div>
+                        <button id="submit-rating" class="button button-yellow" type="submit">Bater a claquete</button>
+                    </div>
+                </form>
+
+                <div class="learning-panel">
+                    <article class="network-panel" aria-labelledby="network-title">
+                        <div class="network-heading">
+                            <div>
+                                <p class="eyebrow">APRENDIZADO DO PERFIL</p>
+                                <h3 id="network-title">Veja o perfil se reajustar</h3>
+                            </div>
+                            <span class="network-live"><i></i> <span>aguardando nota</span></span>
+                        </div>
+                        <p class="network-caption">Ao salvar uma nota, a animação acompanha a atualização do perfil e a nova consulta ao Qdrant.</p>
+                        <div class="learning-network" role="img" aria-label="Fluxo de aprendizado: avaliação, vetor de Sanapp, busca no Qdrant e recomendações atualizadas">
+                            <svg class="network-connections" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+                                <path class="network-link" data-edge="0" d="M105 55 C205 55 260 35 365 35"></path>
+                                <path class="network-link" data-edge="0" d="M105 55 C205 65 260 70 365 70"></path>
+                                <path class="network-link" data-edge="0" d="M105 100 C205 95 260 105 365 105"></path>
+                                <path class="network-link" data-edge="0" d="M105 145 C205 135 260 140 365 140"></path>
+                                <path class="network-link" data-edge="0" d="M105 145 C205 150 260 175 365 175"></path>
+                                <path class="network-link" data-edge="1" d="M375 35 C470 45 535 50 625 50"></path>
+                                <path class="network-link" data-edge="1" d="M375 70 C470 75 535 100 625 100"></path>
+                                <path class="network-link" data-edge="1" d="M375 105 C470 105 535 100 625 100"></path>
+                                <path class="network-link" data-edge="1" d="M375 140 C470 135 535 150 625 150"></path>
+                                <path class="network-link" data-edge="1" d="M375 175 C470 165 535 150 625 150"></path>
+                                <path class="network-link" data-edge="2" d="M635 50 C735 55 790 65 895 65"></path>
+                                <path class="network-link" data-edge="2" d="M635 100 C735 100 790 100 895 100"></path>
+                                <path class="network-link" data-edge="2" d="M635 150 C735 145 790 135 895 135"></path>
+                            </svg>
+                            <div class="network-layer" data-node="0">
+                                <span class="network-layer-label">Sua nota</span>
+                                <div class="network-neurons" aria-hidden="true">
+                                    <i class="neuron-dot"></i><i class="neuron-dot"></i><i class="neuron-dot"></i>
+                                </div>
+                                <span class="network-layer-value">sinal 1–5</span>
+                            </div>
+                            <div class="network-layer" data-node="1">
+                                <span class="network-layer-label">Perfil Sanapp</span>
+                                <div class="network-neurons" aria-hidden="true">
+                                    <i class="neuron-dot"></i><i class="neuron-dot"></i><i class="neuron-dot"></i><i class="neuron-dot"></i><i class="neuron-dot"></i>
+                                </div>
+                                <span class="network-layer-value">vetor híbrido</span>
+                            </div>
+                            <div class="network-layer" data-node="2">
+                                <span class="network-layer-label">Busca vetorial</span>
+                                <div class="network-neurons" aria-hidden="true">
+                                    <i class="neuron-dot"></i><i class="neuron-dot"></i><i class="neuron-dot"></i>
+                                </div>
+                                <span class="network-layer-value">Qdrant</span>
+                            </div>
+                            <div class="network-layer" data-node="3">
+                                <span class="network-layer-label">Recomendações</span>
+                                <div class="network-neurons" aria-hidden="true">
+                                    <i class="neuron-dot"></i><i class="neuron-dot"></i><i class="neuron-dot"></i>
+                                </div>
+                                <span class="network-layer-value">nova sessão</span>
+                            </div>
+                        </div>
+                        <p class="network-footnote">Visualização didática do fluxo vetorial; não exibe pesos ou gradientes em tempo real. O modelo usa fatoração de matriz, não uma rede neural literal.</p>
+                    </article>
+
+                    <div class="learning-details">
+                        <div class="learning-process">
+                            <p class="eyebrow">ETAPAS DO AJUSTE</p>
+                            <ol id="learning-steps" class="learning-steps">
+                                <li data-step="0">Salvar avaliação na bilheteria local</li>
+                                <li data-step="1">Atualizar o vetor híbrido de Sanapp</li>
+                                <li data-step="2">Buscar filmes próximos no Qdrant</li>
+                                <li data-step="3">Atualizar recomendações na tela</li>
+                            </ol>
+                        </div>
+                        <div class="learning-charts">
+                            <article class="chart-card">
+                                <div class="chart-heading">
+                                    <div>
+                                        <p class="eyebrow">SINAL DE CONTEÚDO</p>
+                                        <h3>Gêneros favoritos</h3>
+                                    </div>
+                                    <span class="chart-key"><i></i> curtiu</span>
+                                </div>
+                                <div id="genre-signals" class="genre-chart" role="img" aria-label="Preferências aprendidas por gênero">
+                                    <span class="muted">Avalie filmes para construir seu gráfico de gêneros.</span>
+                                </div>
+                                <p class="chart-caption">As barras se afastam do centro: à direita, notas positivas; à esquerda, notas negativas.</p>
+                            </article>
+                            <article class="chart-card">
+                                <div class="chart-heading">
+                                    <div>
+                                        <p class="eyebrow">SEU HISTÓRICO DE NOTAS</p>
+                                        <h3>Baldes de pipoca</h3>
+                                    </div>
+                                </div>
+                                <div id="rating-distribution" class="rating-chart" role="img" aria-label="Quantidade de avaliações por nota"></div>
+                                <p class="chart-caption">Cada barra mostra quantos filmes receberam aquela nota.</p>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+                <p id="rating-status" class="rating-status" role="status" aria-live="polite"></p>
+            </section>
+
+            <div class="recommendations-column">
+                <section class="hero-feature" aria-labelledby="hero-title">
+                    <div class="hero-copy">
+                        <p class="eyebrow"><span class="eyebrow-dot"></span> HOJE NO SEU CINEMA</p>
+                        <h1 id="hero-title">Em cartaz<br><em>hoje</em></h1>
+                        <p id="featured-description" class="hero-description">Preparando uma história escolhida para o seu perfil...</p>
+                        <div id="featured-meta" class="featured-meta"></div>
+                        <p class="hero-footnote">Destaque calculado a partir do perfil selecionado.</p>
+                    </div>
+                </section>
+
+                <section class="recommendations-section" aria-labelledby="results-title">
+                    <div class="section-heading results-heading">
+                        <div>
+                            <p class="eyebrow"><span class="eyebrow-dot"></span> ESCOLHAS FEITAS PARA VOCÊ</p>
+                            <h2 id="results-title">Mais histórias em cartaz</h2>
+                        </div>
+                        <span id="result-count" class="result-count" aria-live="polite"></span>
+                    </div>
+                    <p id="status" class="status" role="status" aria-live="polite">Acendendo o projetor…</p>
+                    <div id="movie-grid" class="movie-grid"></div>
+                </section>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <span><span aria-hidden="true">🎞️</span> CineVetores — feito para quem ama histórias</span>
+            <span>MovieLens · Qdrant · SQLite local</span>
+        </footer>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+</body>
+
+</html>
