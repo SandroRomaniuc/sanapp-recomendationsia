@@ -13,7 +13,8 @@ Aplicação de demonstração que aprende com avaliações do MovieLens, cria ve
 - [Bancos e opções de armazenamento](#bancos-e-opções-de-armazenamento)
 - [Requisitos](#requisitos)
 - [Clonar e executar](#clonar-e-executar)
-- [Executar localmente](#executar-localmente)
+- [Parar e reiniciar](#parar-e-reiniciar)
+- [Troubleshooting](#troubleshooting)
 - [API HTTP](#api-http)
 - [Treinar ou reconstruir o índice](#treinar-ou-reconstruir-o-índice)
 - [Testes e verificações](#testes-e-verificações)
@@ -256,21 +257,70 @@ cd sanapp-recomendationsia
 
 Na primeira execução, siga os passos abaixo para configurar o Qdrant, treinar o modelo e iniciar a aplicação. São necessários Python 3.10+, Node.js/npm, Docker Compose e acesso à internet para baixar os dados MovieLens quando ainda não estiverem disponíveis localmente.
 
-1. Crie o arquivo local de configuração, sem sobrescrever um `.env` existente:
+### Opção 1: Usar variável de ambiente (Recomendado — mais seguro)
 
-   ```sh
-   if [ ! -f .env ]; then cp .env.example .env; fi
-   ```
-
-2. Gere uma chave local e configure `QDRANT_API_KEY` no `.env` usando um editor de texto:
+1. Gere uma chave aleatória:
 
    ```sh
    openssl rand -hex 32
    ```
 
-   O valor gerado é um segredo local: mantenha-o apenas no `.env`. Não o coloque neste README, no código, em commits, capturas de tela ou mensagens. O `.env` é ignorado pelo Git; mantenha `.env.example` apenas com o valor de exemplo.
+   Copie o valor gerado.
 
-3. Carregue a configuração, inicie o Qdrant, treine o catálogo e inicie a aplicação:
+2. Exporte como variável de ambiente (substitua `SUA_CHAVE_AQUI`):
+
+   ```sh
+   export QDRANT_API_KEY="SUA_CHAVE_AQUI"
+   ```
+
+3. Inicie o Qdrant:
+
+   ```sh
+   docker compose up -d qdrant
+   docker compose ps
+   ```
+
+4. Treine o modelo (primeira vez apenas):
+
+   ```sh
+   npm run train
+   ```
+
+   Aguarde a mensagem `Treinamento concluído`. Este passo baixa o MovieLens (~50 MB) e cria os índices no Qdrant. Requer internet.
+
+5. Inicie a aplicação:
+
+   ```sh
+   npm start
+   ```
+
+6. Abra <http://localhost:3000> no navegador. Em outro terminal, confira se a API está pronta:
+
+   ```sh
+   curl -i http://localhost:3000/api/health
+   ```
+
+   A resposta esperada é HTTP 200 com `status: ok`, `qdrant: available` e `trained: true`.
+
+### Opção 2: Usar arquivo `.env` local
+
+1. Crie o arquivo local de configuração, sem sobrescrever um existente:
+
+   ```sh
+   if [ ! -f .env ]; then cp .env.example .env; fi
+   ```
+
+2. Gere uma chave aleatória e configure no arquivo:
+
+   ```sh
+   openssl rand -hex 32
+   # Copie o valor gerado acima e edite .env (nano .env, vim .env, etc)
+   # Substitua QDRANT_API_KEY=replace-with-a-random-secret pelo valor gerado
+   ```
+
+   O `.env` é ignorado pelo Git; mantenha `.env.example` apenas com o valor de exemplo.
+
+3. Carregue a configuração, inicie o Qdrant, treine e inicie:
 
    ```sh
    set -a
@@ -281,81 +331,43 @@ Na primeira execução, siga os passos abaixo para configurar o Qdrant, treinar 
    npm start
    ```
 
-4. Abra <http://localhost:3000>. Em outro terminal, confira se a API está pronta:
+### Para execuções posteriores
 
-   ```sh
-   curl -i http://localhost:3000/api/health
-   ```
+Se os dados e índices já existem, não é necessário treinar de novo:
 
-   A resposta esperada é HTTP 200 com `status: ok`, `qdrant: available` e `trained: true`. Para execuções posteriores, não é necessário treinar de novo: carregue o `.env`, execute `docker compose up -d qdrant` e `npm start`.
-
-## Executar localmente
-
-Os comandos abaixo partem da raiz do projeto (`sanapp-recomendationsia`). Se você clonou o projeto seguindo a seção anterior, já estará nessa pasta. Se estiver na raiz do repositório maior, entre na pasta do projeto:
-
+**Com variável de ambiente:**
 ```sh
-cd sanapp-recomendationsia
+export QDRANT_API_KEY="SUA_CHAVE"
+docker compose up -d qdrant
+npm start
 ```
 
-### Primeira execução ou reconstrução do ambiente
-
-Inicie o banco vetorial:
-
+**Com `.env`:**
 ```sh
-cp .env.example .env
-# Edite .env e substitua o valor de exemplo por uma chave aleatória forte.
-openssl rand -hex 32
 set -a
 . ./.env
 set +a
 docker compose up -d qdrant
-docker compose ps
-```
-
-Mantenha o arquivo `.env` local; ele é ignorado pelo Git. Use a mesma chave no processo da aplicação e no container Qdrant.
-
-Baixe os dados, treine o modelo inicial e indexe os filmes:
-
-```sh
-npm run train
-```
-
-Na primeira execução, o comando baixa o MovieLens latest-small, treina os fatores, cria a coleção Qdrant e grava os vetores. Aguarde a mensagem `Treinamento concluído`. O download precisa de acesso à internet.
-
-Inicie a API e a interface:
-
-```sh
 npm start
 ```
 
-Abra <http://localhost:3000>. Em uma execução posterior, se os dados e o índice já existem e o Qdrant está ativo, basta executar `npm start`; não é necessário treinar de novo.
+## Parar e reiniciar
 
-Para parar a aplicação, use `Ctrl+C` no terminal em que `npm start` está rodando. O Qdrant permanece em execução; para pará-lo:
+Para parar a aplicação, use `Ctrl+C` no terminal em que `npm start` está rodando.
+
+Para parar o Qdrant:
 
 ```sh
 docker compose stop qdrant
 ```
 
-Para parar e remover o container/rede, mantendo os dados persistidos:
+Para parar e remover o container/rede (dados persistem no volume Docker):
 
 ```sh
 docker compose down
 ```
 
 > **Atenção:** `npm run train` recria a coleção `movielens_movies` antes de indexá-la. Outros dados ou coleções do Qdrant não são apagados. O volume Docker permanece ao usar `docker compose down`; não remova o volume se quiser manter o índice entre reinicializações.
-
-### Execução resumida
-
-Depois da primeira configuração, para iniciar a aplicação:
-
-```sh
-cd sanapp-recomendationsia
-set -a
-. ./.env
-set +a
-docker compose up -d qdrant
-npm start
-```
 
 O comando `npm run train` é necessário na primeira configuração, após apagar o índice ou quando se quiser reconstruir o modelo/catalogo. Ele não apaga as notas do Sanapp no SQLite.
 
@@ -455,6 +467,99 @@ Respostas de erro comuns:
 - HTTP 400: parâmetro ausente ou inválido;
 - HTTP 404: usuário não encontrado;
 - HTTP 503: modelo ausente/corrompido ou Qdrant indisponível.
+
+## Troubleshooting
+
+### A API não inicia ou mostra erro de conexão com Qdrant
+
+**Problema:** `Connection refused` ou `qdrant: unavailable`
+
+**Solução:**
+1. Verifique se Qdrant está rodando:
+   ```sh
+   docker compose ps
+   ```
+   Se não estiver, inicie:
+   ```sh
+   docker compose up -d qdrant
+   ```
+
+2. Verifique a chave `QDRANT_API_KEY`:
+   ```sh
+   echo $QDRANT_API_KEY
+   ```
+   Se vazio, exporte novamente:
+   ```sh
+   export QDRANT_API_KEY="sua-chave-gerada"
+   ```
+
+3. Verifique se o container está saudável:
+   ```sh
+   docker compose logs qdrant
+   ```
+
+### `npm run train` falha ao baixar MovieLens
+
+**Problema:** erro de conexão ao baixar `ml-latest-small.zip`
+
+**Solução:**
+1. Verifique a internet:
+   ```sh
+   curl -I https://files.grouplens.org/datasets/movielens/ml-latest-small.zip
+   ```
+
+2. Se falhar, tente baixar manualmente:
+   ```sh
+   wget https://files.grouplens.org/datasets/movielens/ml-latest-small.zip -O data/ml-latest-small.zip
+   unzip data/ml-latest-small.zip -d data/
+   npm run train
+   ```
+
+### Porta 3000 ou 6333 já está em uso
+
+**Problema:** `Address already in use`
+
+**Solução:**
+1. Encontre o processo usando a porta:
+   ```sh
+   lsof -i :3000
+   lsof -i :6333
+   ```
+
+2. Encerre ou redirecione para outra porta:
+   ```sh
+   export PORT=3001
+   npm start
+   ```
+
+3. Ou use Docker Compose para redirecionar:
+   ```sh
+   docker compose down
+   sed -i 's/6333/6334/' compose.yaml
+   docker compose up -d qdrant
+   ```
+
+### Recomendações vazias ou incorretas
+
+**Problema:** A API retorna `items: []` mesmo com filmes avaliados
+
+**Solução:**
+1. Verifique se o treinamento foi concluído:
+   ```sh
+   curl http://localhost:3000/api/health
+   ```
+   Confirme `trained: true`.
+
+2. Limpe e retreine:
+   ```sh
+   docker compose down
+   rm -rf data/movie-model.json
+   docker compose up -d qdrant
+   npm run train
+   npm start
+   ```
+
+---
 
 ## Treinar ou reconstruir o índice
 
