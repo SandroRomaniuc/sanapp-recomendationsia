@@ -12,6 +12,7 @@ Aplicação de demonstração que aprende com avaliações do MovieLens, cria ve
 - [A IA por trás, passo a passo](#a-ia-por-trás-passo-a-passo)
 - [Bancos e opções de armazenamento](#bancos-e-opções-de-armazenamento)
 - [Requisitos](#requisitos)
+- [Clonar e executar](#clonar-e-executar)
 - [Executar localmente](#executar-localmente)
 - [API HTTP](#api-http)
 - [Treinar ou reconstruir o índice](#treinar-ou-reconstruir-o-índice)
@@ -244,9 +245,53 @@ Para experimentar com custo baixo e manter tudo local, comece com Qdrant via Doc
 
 Não é necessário instalar dependências Python ou JavaScript para executar o app. `npm ci` valida/restaura o lockfile; o servidor em si é Python.
 
+## Clonar e executar
+
+Clone o repositório do projeto e entre na pasta:
+
+```sh
+git clone https://github.com/SandroRomaniuc/sanapp-recomendationsia.git
+cd sanapp-recomendationsia
+```
+
+Na primeira execução, siga os passos abaixo para configurar o Qdrant, treinar o modelo e iniciar a aplicação. São necessários Python 3.10+, Node.js/npm, Docker Compose e acesso à internet para baixar os dados MovieLens quando ainda não estiverem disponíveis localmente.
+
+1. Crie o arquivo local de configuração, sem sobrescrever um `.env` existente:
+
+   ```sh
+   if [ ! -f .env ]; then cp .env.example .env; fi
+   ```
+
+2. Gere uma chave local e configure `QDRANT_API_KEY` no `.env` usando um editor de texto:
+
+   ```sh
+   openssl rand -hex 32
+   ```
+
+   O valor gerado é um segredo local: mantenha-o apenas no `.env`. Não o coloque neste README, no código, em commits, capturas de tela ou mensagens. O `.env` é ignorado pelo Git; mantenha `.env.example` apenas com o valor de exemplo.
+
+3. Carregue a configuração, inicie o Qdrant, treine o catálogo e inicie a aplicação:
+
+   ```sh
+   set -a
+   . ./.env
+   set +a
+   docker compose up -d qdrant
+   npm run train
+   npm start
+   ```
+
+4. Abra <http://localhost:3000>. Em outro terminal, confira se a API está pronta:
+
+   ```sh
+   curl -i http://localhost:3000/api/health
+   ```
+
+   A resposta esperada é HTTP 200 com `status: ok`, `qdrant: available` e `trained: true`. Para execuções posteriores, não é necessário treinar de novo: carregue o `.env`, execute `docker compose up -d qdrant` e `npm start`.
+
 ## Executar localmente
 
-Os comandos abaixo partem da raiz do repositório. No terminal, entre na pasta do projeto:
+Os comandos abaixo partem da raiz do projeto (`sanapp-recomendationsia`). Se você clonou o projeto seguindo a seção anterior, já estará nessa pasta. Se estiver na raiz do repositório maior, entre na pasta do projeto:
 
 ```sh
 cd sanapp-recomendationsia
